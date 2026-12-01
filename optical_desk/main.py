@@ -36,7 +36,7 @@ from themes import THEMES, apply_theme, load_theme, save_theme
 messagebox = Dialogs()
 
 APP_NAME = "观海·拾光"
-APP_VERSION = "0.0.27"
+APP_VERSION = "0.0.28"
 APP_SUBTITLE = "GUANHAI · SHIGUANG · 光盘读写中枢"
 
 
@@ -366,9 +366,39 @@ class YaoKeApp:
         self.root.after(100, self._poll_events)
         self.root.after(1500, self._check_display_bounds)
         self._bind_shortcuts()
+        self.root.after(600, self._ensure_desktop_shortcut)
         message = dependency_message()
         if message:
             self.root.after(300, lambda: messagebox.showwarning(APP_NAME, message, parent=self.root))
+
+    def _ensure_desktop_shortcut(self):
+        """打包运行时自动为当前用户创建桌面快捷方式（缺失才创建，失败静默）。"""
+        if not getattr(sys, "frozen", False):
+            return
+        try:
+            from win32com.client import Dispatch
+            desktop = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop"
+            if not desktop.is_dir():
+                import ctypes.wintypes as _wt
+                buf = ctypes.create_unicode_buffer(_wt.MAX_PATH)
+                if not ctypes.windll.shell32.SHGetFolderPathW(0, 0x0010, None, 0, buf):  # CSIDL_DESKTOPDIRECTORY
+                    desktop = Path(buf.value)
+            if not desktop.is_dir():
+                return
+            exe_path = Path(sys.executable).resolve()
+            link = desktop / f"{APP_NAME}.lnk"
+            if link.exists():
+                return
+            shell = Dispatch("WScript.Shell")
+            shortcut = shell.CreateShortcut(str(link))
+            shortcut.TargetPath = str(exe_path)
+            shortcut.WorkingDirectory = str(exe_path.parent)
+            shortcut.IconLocation = f"{exe_path},0"
+            shortcut.Description = f"{APP_NAME} 光盘读写中枢"
+            shortcut.Save()
+            self.progress_label.config(text=f"已在桌面创建快捷方式：{link.name}")
+        except Exception:
+            pass
 
     def _build_style(self):
         style = ttk.Style()
