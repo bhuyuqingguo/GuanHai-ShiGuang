@@ -26,9 +26,10 @@ def check():
         secure_scroll = app._scrolls.get(id(app.pages["secure"]))
         # 1) 两个页面都已包装为滚动容器
         results["scrolls_exist"] = burn_scroll is not None and secure_scroll is not None
-        # 2) 内容装进滚动内框（拖放区/文件树归属正确）
-        results["burn_content_wrapped"] = app.drop_zone.master is burn_scroll.inner \
+        # 2) 内容装进滚动内框（刻录列表/文件树归属正确）；v0.0.28 起取消专属拖放区
+        results["burn_content_wrapped"] = app.list_card.master is burn_scroll.inner \
             and app.source_tree.master.master is not app.pages["burn"]
+        results["drop_zone_removed"] = getattr(app, "drop_zone", None) is None
         # 3) 窗口足够高（接近屏幕高）时滚动条隐藏
         app.show_tab("burn")
         tall = app.root.winfo_screenheight() - int(44 * app.ui_scale)

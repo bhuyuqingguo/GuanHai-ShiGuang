@@ -11,6 +11,12 @@ from tkinter import filedialog, messagebox, ttk
 from export_organizer import RULES, export_organized
 from optical.models import FileEntry, OperationResult, format_size
 
+try:
+    from dragout import drag_files_out
+except ImportError:  # 非 Windows 或缺少组件时降级为不可用
+    def drag_files_out(_paths):
+        raise RuntimeError("拖拽导出仅支持 Windows 平台")
+
 BG = "#0B1220"
 PANEL = "#121E2F"
 PANEL_2 = "#1A2A3F"
@@ -67,8 +73,8 @@ class DiscBrowser(tk.Frame):
         self.search_var.trace_add("write", lambda *_: self.apply_filter())
         search.insert(0, "")
         search.bind("<FocusIn>", lambda _e: None)
-        tk.Label(self, text="输入名称可筛选当前目录；双击文件夹进入", bg=BG, fg=MUTED,
-                 anchor="w", font=(FONT, 8)).pack(fill="x", pady=(0, 5))
+        tk.Label(self, text="输入名称可筛选当前目录；双击文件夹进入；选中项可直接拖到资源管理器等位置",
+                 bg=BG, fg=MUTED, anchor="w", font=(FONT, 8)).pack(fill="x", pady=(0, 5))
 
         body = tk.Frame(self, bg=PANEL)
         body.pack(fill="both", expand=True)
@@ -88,6 +94,8 @@ class DiscBrowser(tk.Frame):
         self.tree.bind("<Control-a>", self.select_all)
         self.tree.bind("<Return>", self.open_selected)
         self.tree.bind("<BackSpace>", lambda _e: self.go_up())
+        self.tree.bind("<ButtonPress-1>", self._dragout_start)
+        self.tree.bind("<B1-Motion>", self._dragout_motion)
         self.status = tk.Label(self, text="正在读取…", bg=BG, fg=MUTED, anchor="w", font=(FONT, 8))
         self.status.pack(fill="x", pady=5)
 
@@ -177,6 +185,38 @@ class DiscBrowser(tk.Frame):
     def select_all(self, _event=None):
         self.tree.selection_set(self.tree.get_children())
         return "break"
+
+    def _dragout_start(self, event):
+        """记录拖拽起点；后续 B1-Motion 超过阈值即发起系统拖出。"""
+        self._dragout_start_pos = (event.x, event.y)
+        self._dragout_done = False
+
+    def _dragout_motion(self, event):
+        """按住左键移动超过阈值：把当前选中项（单选或多选）拖向资源管理器等目标。"""
+        if getattr(self, "_dragout_done", False):
+            return
+        sx, sy = getattr(self, "_dragout_start_pos", (0, 0))
+        if abs(event.x - sx) < 8 and abs(event.y - sy) < 8:
+            return
+        self._dragout_done = True
+        paths = self._selected_paths()
+        if not paths:
+            return
+        self.status.config(text=f"正在拖出 {len(paths)} 个项目…")
+        try:
+            if drag_files_out(paths):
+                self.status.config(text=f"已拖出 {len(paths)} 个项目，可在目标位置粘贴结果")
+        except Exception as exc:  # noqa: BLE001 —— 拖拽导出失败绝不影响其他功能
+            self.status.config(text=f"拖拽导出未完成：{exc}")
+
+    def _selected_paths(self):
+        paths = []
+        for iid in self.tree.selection():
+            try:
+                paths.append(self.entries[int(iid)].path)
+            except (ValueError, IndexError):
+                continue
+        return paths
 
     def choose_destination(self):
         destination = filedialog.askdirectory(title="选择导出位置", parent=self.app.root,

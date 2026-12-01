@@ -571,26 +571,9 @@ class YaoKeApp:
         shell = self.pages["burn"]
         page = self._scroll_body(shell)
         self._section_title(page, "新建刻录", "空白 CD 优先")
-        self.drop_zone = tk.Canvas(page, height=int(86 * self.ui_scale), bg=PANEL, highlightthickness=0, cursor="hand2")
-        self.drop_zone.pack(fill="x")
-        self.drop_border = self.drop_zone.create_rectangle(2, 2, 380, 110, outline=ACCENT_DARK,
-                                                           width=2)
-        self.drop_title = self.drop_zone.create_text(190, 38, text="把文件或文件夹拖到这里",
-                                                      fill=TEXT, font=(FONT, 12, "bold"))
-        self.drop_hint = self.drop_zone.create_text(190, 70, text="或点击选择文件 · 可多次拖入",
-                                                     fill=MUTED, font=(FONT, 9))
-        self.drop_zone.create_text(190, 92, text="默认使用标准光盘模式，其他电脑也能读取",
-                                   fill=ACCENT, font=(FONT, 8))
-        self.drop_zone.bind("<Button-1>", lambda _e: self.add_files())
-        self.drop_zone.bind("<Configure>", self._resize_drop_zone)
-        if DND_FILES:
-            self.drop_zone.drop_target_register(DND_FILES)
-            self.drop_zone.dnd_bind("<<Drop>>", self._on_drop)
-            self.drop_zone.dnd_bind("<<DragEnter>>", self._on_drag_enter)
-            self.drop_zone.dnd_bind("<<DragLeave>>", self._on_drag_leave)
 
         name_area = tk.Frame(page, bg=BG)
-        name_area.pack(fill="x", pady=9)
+        name_area.pack(fill="x", pady=(4, 4))
         name_header = tk.Frame(name_area, bg=BG)
         name_header.pack(fill="x", pady=(0, 6))
         tk.Label(name_header, text="光盘名称", bg=BG, fg=MUTED, font=(FONT, 9)).pack(side="left")
@@ -622,7 +605,7 @@ class YaoKeApp:
         # 刻录设置：类型 / 速度 / 校验 + 工具
         settings = tk.Frame(page, bg=PANEL, padx=8, pady=8,
                             highlightbackground=BORDER, highlightthickness=1)
-        settings.pack(fill="x", pady=(0, 9))
+        settings.pack(fill="x", pady=(0, 6))
         self.disc_type_var = tk.StringVar(value="data")
         self.speed_var = tk.StringVar(value="default")
         self.verify_var = tk.BooleanVar(value=False)
@@ -659,13 +642,14 @@ class YaoKeApp:
         Button(tools_row, "盘片体检  Ctrl+M", self.precheck_dialog, "ghost", font=(FONT, 8), padx=4, pady=5).pack(side="left", fill="x", expand=True, padx=(4, 0))
         self._refresh_setting_buttons()
 
-        list_card = tk.Frame(page, bg=PANEL, padx=8, pady=8,
-                             highlightbackground=BORDER, highlightthickness=1)
-        list_card.pack(fill="both", expand=True)
-        self.tree_hint = tk.Label(list_card, text="单击选中 · Ctrl+单击多选 · 双击文件夹收起/展开 · 拖到文件夹移动",
+        self.list_card = tk.Frame(page, bg=PANEL, padx=6, pady=6,
+                                  highlightbackground=BORDER, highlightthickness=1)
+        self.list_card.pack(fill="both", expand=True)
+        self.tree_hint = tk.Label(self.list_card,
+                                  text="拖到本页任意位置即可加入刻录 · 单击选中 · Ctrl+单击多选 · 双击文件夹收起/展开 · 拖到文件夹移动",
                                   bg=PANEL, fg=MUTED, anchor="w", font=(FONT, 9))
-        self.tree_hint.pack(fill="x", pady=(0, 5))
-        tree_area = tk.Frame(list_card, bg=PANEL)
+        self.tree_hint.pack(fill="x", pady=(0, 4))
+        tree_area = tk.Frame(self.list_card, bg=PANEL)
         tree_area.pack(fill="both", expand=True)
         self.source_tree = ttk.Treeview(tree_area, show="tree headings", columns=("mapping",),
                                         selectmode="extended", height=5)
@@ -676,7 +660,7 @@ class YaoKeApp:
         self.source_tree.configure(yscrollcommand=tree_scroll.set)
         self.source_tree.pack(side="left", fill="both", expand=True)
         tree_scroll.pack(side="right", fill="y")
-        ttk.Separator(list_card, orient="horizontal").pack(fill="x", pady=(5, 0))
+        ttk.Separator(self.list_card, orient="horizontal").pack(fill="x", pady=(5, 0))
         self.source_tree.tag_configure("folder", foreground=ACCENT)
         self.source_tree.tag_configure("file", foreground=TEXT)
         self.source_tree.tag_configure("drop_target", background=ACCENT_DARK, foreground="#FFFFFF")
@@ -693,17 +677,17 @@ class YaoKeApp:
             self.source_tree.dnd_bind("<<DragPosition>>", self._on_tree_drag_position)
             self.source_tree.dnd_bind("<<Drop>>", self._on_tree_drop)
         source_buttons = tk.Frame(page, bg=BG)
-        source_buttons.pack(fill="x", pady=(8, 4))
+        source_buttons.pack(fill="x", pady=(5, 3))
         Button(source_buttons, "+ 文件 Ctrl+O", self.add_files, font=(FONT, 9)).pack(side="left", fill="x", expand=True)
         Button(source_buttons, "+ 文件夹 Ctrl+Shift+O", self.add_folder, font=(FONT, 9)).pack(side="left", fill="x", expand=True, padx=6)
         edit_buttons = tk.Frame(page, bg=BG)
-        edit_buttons.pack(fill="x", pady=(0, 4))
+        edit_buttons.pack(fill="x", pady=(0, 3))
         Button(edit_buttons, "新建文件夹", self.create_source_folder, font=(FONT, 9)).pack(side="left", fill="x", expand=True)
         Button(edit_buttons, "重命名 F2", self.rename_source_entry, "ghost", font=(FONT, 9)).pack(side="left", fill="x", expand=True, padx=5)
         self.organize_button = Button(edit_buttons, "一键整理", self.organize_sources, "primary", font=(FONT, 9))
         self.organize_button.pack(side="left", fill="x", expand=True)
         delete_buttons = tk.Frame(page, bg=BG)
-        delete_buttons.pack(fill="x", pady=(0, 8))
+        delete_buttons.pack(fill="x", pady=(0, 5))
         Button(delete_buttons, "删除选中 Del", self.remove_sources, "ghost", font=(FONT, 9)).pack(side="left", fill="x", expand=True)
         Button(delete_buttons, "清空列表 Ctrl+Shift+Del", self.clear_sources, "ghost", font=(FONT, 9)).pack(side="left", fill="x", expand=True, padx=(6, 0))
         footer = tk.Frame(shell, bg=BG)
@@ -717,6 +701,12 @@ class YaoKeApp:
         self.burn_button = Button(footer, "开始刻录  Ctrl+B", self.burn, "primary",
                                   font=(FONT, 11, "bold"), pady=12, state="disabled")
         self.burn_button.pack(fill="x")
+        if DND_FILES:
+            # 整个刻录页任意位置拖入都加入队列，不再限定某个特定区域。
+            shell.drop_target_register(DND_FILES)
+            shell.dnd_bind("<<Drop>>", self._on_drop)
+            shell.dnd_bind("<<DragEnter>>", self._on_page_drag_enter)
+            shell.dnd_bind("<<DragLeave>>", self._on_page_drag_leave)
 
     def select_volume_tag(self, name: str):
         self.volume_base = name
@@ -785,32 +775,21 @@ class YaoKeApp:
                 self.logo_label.config(image=self.logo_image)
             self._tally_after = self.root.after(650, self._pulse_tally)
 
-    def _resize_drop_zone(self, event):
-        scale = self.ui_scale
-        self.drop_zone.coords(self.drop_border, 2, 2, event.width - 3, event.height - 3)
-        for item in (self.drop_title, self.drop_hint):
-            y_ratio = 0.34 if item == self.drop_title else 0.63
-            self.drop_zone.coords(item, event.width / 2, event.height * y_ratio)
-        for item in self.drop_zone.find_all():
-            if item not in (self.drop_border, self.drop_title, self.drop_hint):
-                self.drop_zone.coords(item, event.width / 2, event.height * 0.84)
+    def _on_page_drag_enter(self, _event=None):
+        """拖入文件经过刻录页任意位置：高亮列表卡片提示可放置。"""
+        if hasattr(self, "list_card"):
+            self.list_card.config(highlightbackground=ACCENT)
+
+    def _on_page_drag_leave(self, _event=None):
+        if hasattr(self, "list_card"):
+            self.list_card.config(highlightbackground=BORDER)
 
     def _on_drop(self, event):
-        self._on_drag_leave()
+        self._on_page_drag_leave()
         paths = [Path(p) for p in self.root.tk.splitlist(event.data)]
         self._add_sources(paths)
         self.progress_label.config(text=f"已加入 {len(paths)} 个拖放项目，点击开始刻录")
         return event.action
-
-    def _on_drag_enter(self, _event=None):
-        self.drop_zone.config(bg=PANEL_2)
-        self.drop_zone.itemconfig(self.drop_border, outline=ACCENT)
-        self.drop_zone.itemconfig(self.drop_title, text="松开即可加入刻录队列")
-
-    def _on_drag_leave(self, _event=None):
-        self.drop_zone.config(bg=PANEL)
-        self.drop_zone.itemconfig(self.drop_border, outline=ACCENT_DARK)
-        self.drop_zone.itemconfig(self.drop_title, text="把文件或文件夹拖到这里")
 
     def _place_right(self):
         self.root.update_idletasks()
@@ -1485,7 +1464,7 @@ class YaoKeApp:
         self._tree_drag_items = ()
         self._tree_drag_moved = False
         self._set_drop_target(tree)
-        self._tree_hint_widget(tree).config(text="单击选中 · Ctrl+单击多选 · 双击文件夹收起/展开", fg=MUTED)
+        self._tree_hint_widget(tree).config(text="拖到本页任意位置即可加入刻录 · 单击选中 · Ctrl+单击多选 · 双击文件夹收起/展开 · 拖到文件夹移动", fg=MUTED)
         if not items or not was_moved:
             # 纯单击：不重建树，保留用户刚刚选中的项目
             return
@@ -1514,7 +1493,7 @@ class YaoKeApp:
     def _on_tree_drop(self, event, tree=None):
         tree = tree or self.source_tree
         self._set_drop_target(tree)
-        self._tree_hint_widget(tree).config(text="单击选中 · Ctrl+单击多选 · 双击文件夹收起/展开", fg=MUTED)
+        self._tree_hint_widget(tree).config(text="拖到本页任意位置即可加入刻录 · 单击选中 · Ctrl+单击多选 · 双击文件夹收起/展开 · 拖到文件夹移动", fg=MUTED)
         target = self.source_nodes.get(tree.identify_row(event.y))
         if target and not target.is_dir:
             target = target.parent
