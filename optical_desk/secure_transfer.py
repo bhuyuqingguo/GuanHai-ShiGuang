@@ -154,7 +154,8 @@ class SecureTransferService:
                 self.passwords.save(target.name, password, digest)
                 callback("观海·八分交接包已生成并通过解包复核", 100)
                 return PackageResult(True, f"BFQ 交接包已生成 · Windows / 麒麟通用格式 · {format_size(target.stat().st_size)}",
-                                     ["观海·八分 v0.3.0", "保留完整目录", "已通过本地解包复核", "密码已在本机归档"], str(target), digest)
+                                     details=["观海·八分 v0.3.0", "保留完整目录", "已通过本地解包复核", "密码已在本机归档"],
+                                     package_path=str(target), sha256=digest)
             except Exception as exc:
                 if not target_existed:
                     target.unlink(missing_ok=True)

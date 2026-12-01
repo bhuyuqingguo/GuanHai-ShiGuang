@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "optical_desk"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "optical_desk"))
 import main as main_module
 from main import APP_NAME, YaoKeApp
 

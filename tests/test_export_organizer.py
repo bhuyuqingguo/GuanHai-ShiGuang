@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "optical_desk"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "optical_desk"))
 from export_organizer import export_organized
 
 

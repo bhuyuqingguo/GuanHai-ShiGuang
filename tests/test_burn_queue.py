@@ -1,7 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from optical_desk.burn_queue import BurnQueue
 
 

@@ -1,5 +1,8 @@
+import sys
 import unittest
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from optical_desk.monitor_utils import primary_rect, window_has_visible_monitor
 
 

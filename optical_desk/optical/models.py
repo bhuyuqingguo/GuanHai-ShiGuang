@@ -45,6 +45,7 @@ class OperationResult:
     ok: bool
     message: str
     details: list[str] = field(default_factory=list)
+    verified: bool = False
 
 
 def format_size(size: int | float) -> str:

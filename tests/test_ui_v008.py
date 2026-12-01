@@ -3,7 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from PIL import ImageGrab
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "optical_desk"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "optical_desk"))
 from main import YaoKeApp
 
 sample = Path("test_media_v008")

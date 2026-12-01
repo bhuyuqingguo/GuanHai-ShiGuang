@@ -4,8 +4,8 @@ import shutil
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "optical_desk"))
-sys.path.insert(0, str(Path(__file__).resolve().parent / "build_deps"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "optical_desk"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "build_deps"))
 
 from main import YaoKeApp  # noqa: E402
 

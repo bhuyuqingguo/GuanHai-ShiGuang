@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "optical_desk"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "optical_desk"))
 import mini_icon
 from main import YaoKeApp
 from monitor_utils import monitor_rects, window_has_visible_monitor
