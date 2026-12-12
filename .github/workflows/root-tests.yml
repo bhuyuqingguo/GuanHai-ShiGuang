@@ -1,10 +1,11 @@
 # 根目录 tests/ 以前没有任何 CI 执行。这里在每次 PR 和推送时跑：ruff（运行时错误规则）、Linux 能跑的根目录测试，
-# 以及 Windows runner 上的全部根目录测试（20 个 Windows 专用脚本在 Linux 上只标 SKIP）。
+# Windows 专用的 20 个脚本在 Linux 上只标 SKIP；Windows job 按分钟 2 倍计费，只在手动触发时跑。
 name: root-tests
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 jobs:
   linux:
     runs-on: ubuntu-22.04
@@ -19,6 +20,7 @@ jobs:
       - run: ruff check .
       - run: xvfb-run -a python tests/run_root_tests.py
   windows:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
