@@ -44,4 +44,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows runner 的控制台可能是 cp1252，中文输出会抛 UnicodeEncodeError。
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())
