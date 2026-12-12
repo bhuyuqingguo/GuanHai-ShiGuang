@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+TIMEOUT = 180
 # 在 Linux 上导入即失败：win32crypt、ctypes.WinDLL 或 dragout.kernel32。
 WINDOWS_ONLY = {
     "test_bafen_transfer.py", "test_cross_platform_package.py", "test_dragout.py", "test_drive_removal.py",
@@ -25,7 +26,13 @@ def main() -> int:
             skipped.append(script.name)
             print(f"SKIP {script.name}：依赖 Windows API，需在 Windows 上运行")
             continue
-        result = subprocess.run([sys.executable, str(script)], cwd=HERE.parent, capture_output=True, text=True, timeout=600)
+        try:
+            # 这些脚本出错时 Tk 主循环可能不退出，超时也算失败，继续跑后面的脚本。
+            result = subprocess.run([sys.executable, str(script)], cwd=HERE.parent, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            failed.append(script.name)
+            print(f"FAIL {script.name}：{TIMEOUT} 秒内没有结束（多半是断言失败后窗口没关）")
+            continue
         if result.returncode == 0:
             passed.append(script.name)
             print(f"PASS {script.name}")
