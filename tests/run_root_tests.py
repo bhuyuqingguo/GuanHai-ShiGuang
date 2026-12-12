@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TIMEOUT = 180
+TIMEOUT = 60
 # 在 Linux 上导入即失败：win32crypt、ctypes.WinDLL 或 dragout.kernel32。
 WINDOWS_ONLY = {
     "test_bafen_transfer.py", "test_cross_platform_package.py", "test_dragout.py", "test_drive_removal.py",
@@ -24,22 +24,23 @@ def main() -> int:
     for script in sorted(HERE.glob("test_*.py")):
         if script.name in WINDOWS_ONLY and sys.platform != "win32":
             skipped.append(script.name)
-            print(f"SKIP {script.name}：依赖 Windows API，需在 Windows 上运行")
+            print(f"SKIP {script.name}：依赖 Windows API，需在 Windows 上运行", flush=True)
             continue
+        print(f"RUN  {script.name}", flush=True)
         try:
             # 这些脚本出错时 Tk 主循环可能不退出，超时也算失败，继续跑后面的脚本。
             result = subprocess.run([sys.executable, str(script)], cwd=HERE.parent, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
             failed.append(script.name)
-            print(f"FAIL {script.name}：{TIMEOUT} 秒内没有结束（多半是断言失败后窗口没关）")
+            print(f"FAIL {script.name}：{TIMEOUT} 秒内没有结束（多半是断言失败后窗口没关）", flush=True)
             continue
         if result.returncode == 0:
             passed.append(script.name)
-            print(f"PASS {script.name}")
+            print(f"PASS {script.name}", flush=True)
         else:
             failed.append(script.name)
-            print(f"FAIL {script.name}\n{result.stdout}{result.stderr}")
-    print(f"{len(passed)} passed, {len(failed)} failed, {len(skipped)} skipped (Windows only)")
+            print(f"FAIL {script.name}\n{result.stdout}{result.stderr}", flush=True)
+    print(f"{len(passed)} passed, {len(failed)} failed, {len(skipped)} skipped (Windows only)", flush=True)
     return 1 if failed else 0
 
 
