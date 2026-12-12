@@ -163,7 +163,8 @@ class DiscBrowser(tk.Toplevel):
                 result = self.service.list_files(self.recorder_id, relative)
                 self.after(0, lambda: self._load_done(relative, result, None))
             except Exception as exc:
-                self.after(0, lambda: self._load_done(relative, None, str(exc)))
+                message = str(exc)
+                self.after(0, lambda: self._load_done(relative, None, message))
 
         threading.Thread(target=worker, daemon=True).start()
 

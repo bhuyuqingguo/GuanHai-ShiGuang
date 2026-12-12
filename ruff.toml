@@ -1,0 +1,4 @@
+# 只开会导致运行时错误的规则：语法错误、未定义的名字等。
+# 例如 except 块里的 lambda 引用了 exc：Python 在离开 except 后会删除 exc，回调延后执行时就会 NameError（F821）。
+[lint]
+select = ["E9", "F63", "F7", "F82"]
